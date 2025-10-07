@@ -1,0 +1,131 @@
+
+"use client";
+
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { complaints } from "@/lib/data";
+import { notFound } from "next/navigation";
+import { Separator } from "@/components/ui/separator";
+import { Bot, Calendar, MapPin, Tag, Building, User } from "lucide-react";
+import Image from "next/image";
+import { placeholderImages } from "@/lib/placeholder-images.json";
+
+export default function ComplaintReviewPage({
+  params,
+}: {
+  params: { id: string };
+}) {
+  const complaint = complaints.find((c) => c.id === params.id);
+  const complaintImage =
+    placeholderImages.find((img) => img.id === "complaint-image") ||
+    placeholderImages[0];
+
+  if (!complaint) {
+    notFound();
+  }
+
+  return (
+    <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
+      <div className="grid gap-4 max-w-4xl mx-auto w-full">
+        <Card className="shadow-lg">
+          <CardHeader>
+            <div className="flex justify-between items-start">
+              <div>
+                <CardTitle className="text-2xl md:text-3xl font-headline">
+                  {complaint.complaintType}
+                </CardTitle>
+                <CardDescription>Complaint ID: {complaint.id}</CardDescription>
+              </div>
+              <Badge
+                variant={
+                  complaint.status === "Resolved"
+                    ? "default"
+                    : complaint.status === "In Review"
+                    ? "secondary"
+                    : "outline"
+                }
+                className={`text-lg px-4 py-1 ${
+                  complaint.status === "Resolved"
+                    ? "bg-green-600 text-white"
+                    : ""
+                }`}
+              >
+                {complaint.status}
+              </Badge>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="space-y-4">
+                <div className="flex items-center gap-3">
+                  <User className="h-5 w-5 text-muted-foreground" />
+                  <span className="font-medium">{complaint.userName}</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Building className="h-5 w-5 text-muted-foreground" />
+                  <span className="font-medium">{complaint.department}</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <MapPin className="h-5 w-5 text-muted-foreground" />
+                  <span className="font-medium">{complaint.place || "Not Provided"}</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Calendar className="h-5 w-5 text-muted-foreground" />
+                  <span className="font-medium">
+                    {new Date(complaint.submittedAt).toLocaleString()}
+                  </span>
+                </div>
+              </div>
+              <div className="relative aspect-video rounded-md overflow-hidden">
+                <Image
+                  src={complaintImage.imageUrl}
+                  alt={complaintImage.description}
+                  fill
+                  className="object-cover"
+                  data-ai-hint={complaintImage.imageHint}
+                />
+              </div>
+            </div>
+
+            <Separator />
+
+            <div>
+              <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">
+                <Tag className="h-5 w-5" /> Complaint Description
+              </h3>
+              <p className="text-muted-foreground bg-slate-50 p-4 rounded-md border">
+                {complaint.description}
+              </p>
+            </div>
+
+            <Separator />
+
+            <div>
+              <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">
+                <Bot className="h-5 w-5" />
+                Admin Remarks
+              </h3>
+              <div className="text-muted-foreground bg-slate-50 p-4 rounded-md border">
+                {complaint.remarks ? (
+                  <p>{complaint.remarks}</p>
+                ) : (
+                  <p>
+                    Your complaint is currently{" "}
+                    <strong>{complaint.status}</strong>. An administrator will
+                    review it shortly and provide an update.
+                  </p>
+                )}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </main>
+  );
+}

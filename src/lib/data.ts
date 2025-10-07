@@ -17,6 +17,8 @@ export type Complaint = {
   status: "Pending" | "In Review" | "Resolved";
   submittedAt: string;
   description: string;
+  place?: string;
+  remarks?: string;
 };
 
 export const complaints: Complaint[] = [
@@ -28,6 +30,8 @@ export const complaints: Complaint[] = [
     status: "Resolved",
     submittedAt: "2023-10-01T10:00:00Z",
     description: "There is a large pothole on Main Street causing traffic issues.",
+    place: "Springfield",
+    remarks: "The pothole has been repaired as of 2023-10-03. The issue is now marked as resolved."
   },
   {
     id: "CMP-002",
@@ -37,6 +41,8 @@ export const complaints: Complaint[] = [
     status: "In Review",
     submittedAt: "2023-10-05T14:30:00Z",
     description: "There has been no water supply in our area for the past 2 days.",
+    place: "Rivertown",
+    remarks: "We are investigating a potential pipeline leak. A water tanker has been dispatched to the area as a temporary measure."
   },
   {
     id: "CMP-003",
@@ -46,6 +52,8 @@ export const complaints: Complaint[] = [
     status: "Pending",
     submittedAt: "2023-10-06T09:00:00Z",
     description: "Waste is not being collected regularly in our locality.",
+    place: "Green Valley",
+    remarks: ""
   },
   {
     id: "CMP-004",
@@ -55,6 +63,8 @@ export const complaints: Complaint[] = [
     status: "In Review",
     submittedAt: "2023-10-06T11:00:00Z",
     description: "We are experiencing frequent power cuts without any prior notice.",
+    place: "Hillside",
+    remarks: "Scheduled maintenance is underway. Power should be stabilized by the end of the day."
   },
     {
     id: "CMP-005",
@@ -64,6 +74,8 @@ export const complaints: Complaint[] = [
     status: "Pending",
     submittedAt: "2023-10-07T18:00:00Z",
     description: "Loud music being played late at night in the neighborhood.",
+    place: "Lakeside",
+    remarks: ""
   },
    {
     id: "CMP-006",
@@ -73,5 +85,7 @@ export const complaints: Complaint[] = [
     status: "Pending",
     submittedAt: "2023-10-08T12:00:00Z",
     description: "A teacher at the local government school is consistently absent.",
+    place: "Springfield",
+    remarks: ""
   },
 ];

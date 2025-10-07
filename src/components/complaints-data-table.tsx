@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -41,6 +42,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import { Input } from "./ui/input";
+import Link from "next/link";
 
 export const columns: ColumnDef<Complaint>[] = [
   {
@@ -56,6 +58,11 @@ export const columns: ColumnDef<Complaint>[] = [
         </Button>
       );
     },
+     cell: ({ row }) => (
+      <Link href={`/dashboard/complaint/${row.original.id}`} className="hover:underline">
+        {row.getValue("id")}
+      </Link>
+    )
   },
   {
     accessorKey: "userName",
@@ -123,7 +130,9 @@ export const columns: ColumnDef<Complaint>[] = [
               Copy complaint ID
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>View details</DropdownMenuItem>
+             <DropdownMenuItem asChild>
+              <Link href={`/dashboard/complaint/${complaint.id}`}>View details</Link>
+            </DropdownMenuItem>
             <DropdownMenuItem>Update status</DropdownMenuItem>
             <DropdownMenuItem className="text-destructive">
               Delete complaint
@@ -157,7 +166,8 @@ export function ComplaintsDataTable({ data }: { data: Complaint[] }) {
   });
 
   return (
-    <div>
+    <Card className="shadow-md">
+       <CardContent className="p-4">
       <div className="flex items-center py-4 gap-4">
         <Input
           placeholder="Filter by user..."
@@ -251,6 +261,8 @@ export function ComplaintsDataTable({ data }: { data: Complaint[] }) {
           Next
         </Button>
       </div>
-    </div>
+      </CardContent>
+    </Card>
   );
 }
+

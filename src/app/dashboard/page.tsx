@@ -5,16 +5,15 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { complaints } from "@/lib/data";
-import { ArrowRight, PlusCircle, PieChart, BarChart, FileEdit } from "lucide-react";
+import { ArrowRight, PieChart, FileEdit } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   Pie,
   ResponsiveContainer,
@@ -30,42 +29,51 @@ import { useUser } from "@/firebase";
 
 export default function DashboardPage() {
   const { user } = useUser();
-  const userComplaints = complaints.filter(
-    (c) => c.userName === (user?.displayName || "John Doe")
-  ); // Mock: filter for user
+  
+  const userComplaints = useMemo(() => {
+    if (!user) return [];
+    // In a real app with many users, it's better to filter on the backend.
+    // For this mock data, we filter on the client.
+    return complaints.filter(
+      (c) => c.userName === (user.displayName || "John Doe")
+    );
+  }, [user]);
+
   const [view, setView] = useState<"cards" | "chart">("cards");
 
-  const statusData = userComplaints.reduce((acc, complaint) => {
-    const status = complaint.status;
-    if (!acc[status]) {
-      acc[status] = { name: status, value: 0 };
-    }
-    acc[status].value++;
-    return acc;
-  }, {} as Record<string, { name: string; value: number }>);
+  const { pieData, barData, totalComplaints, resolvedComplaints, pendingComplaints } = useMemo(() => {
+    const statusData = userComplaints.reduce((acc, complaint) => {
+      const status = complaint.status;
+      if (!acc[status]) {
+        acc[status] = { name: status, value: 0 };
+      }
+      acc[status].value++;
+      return acc;
+    }, {} as Record<string, { name: string; value: number }>);
 
-  const pieData = Object.values(statusData);
+    const departmentData = userComplaints.reduce((acc, complaint) => {
+      const dept = complaint.department;
+      if (!acc[dept]) {
+        acc[dept] = { name: dept, total: 0 };
+      }
+      acc[dept].total++;
+      return acc;
+    }, {} as Record<string, { name: string; total: number }>);
+
+    return {
+      pieData: Object.values(statusData),
+      barData: Object.values(departmentData),
+      totalComplaints: userComplaints.length,
+      resolvedComplaints: userComplaints.filter(c => c.status === 'Resolved').length,
+      pendingComplaints: userComplaints.filter(c => c.status === 'Pending').length,
+    };
+  }, [userComplaints]);
+
   const COLORS = {
     Pending: "hsl(var(--muted-foreground))",
     "In Review": "hsl(var(--secondary))",
     Resolved: "hsl(var(--primary))",
   };
-
-  const departmentData = userComplaints.reduce((acc, complaint) => {
-    const dept = complaint.department;
-    if (!acc[dept]) {
-      acc[dept] = { name: dept, total: 0 };
-    }
-    acc[dept].total++;
-    return acc;
-  }, {} as Record<string, { name: string; total: number }>);
-
-  const barData = Object.values(departmentData);
-
-  const totalComplaints = userComplaints.length;
-  const resolvedComplaints = userComplaints.filter(c => c.status === 'Resolved').length;
-  const pendingComplaints = userComplaints.filter(c => c.status === 'Pending').length;
-
 
   return (
     <main className="flex-1 p-4 sm:p-6 md:p-8">
@@ -82,7 +90,7 @@ export default function DashboardPage() {
                 <FileEdit className="mr-2 h-4 w-4" /> Lodge Complaint
               </Link>
             </Button>
-            <Button variant="outline">
+            <Button variant="outline" asChild>
               <Link href="/dashboard/profile">
                 Profile
               </Link>

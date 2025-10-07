@@ -10,33 +10,40 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { complaints, reviews } from "@/lib/data";
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, Star } from "recharts";
+import { useMemo } from "react";
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend } from "recharts";
 
 export default function AdminDashboardPage() {
-  const departmentData = complaints.reduce((acc, complaint) => {
-    const dept = complaint.department;
-    if (!acc[dept]) {
-      acc[dept] = { name: dept, total: 0 };
-    }
-    acc[dept].total++;
-    return acc;
-  }, {} as Record<string, { name: string; total: number }>);
+  const { chartData, departmentRatings, totalComplaints, resolvedComplaints, pendingComplaints } = useMemo(() => {
+    const departmentData = complaints.reduce((acc, complaint) => {
+      const dept = complaint.department;
+      if (!acc[dept]) {
+        acc[dept] = { name: dept, total: 0 };
+      }
+      acc[dept].total++;
+      return acc;
+    }, {} as Record<string, { name: string; total: number }>);
 
-  const chartData = Object.values(departmentData);
+    const departments = Object.keys(departmentData);
 
     const departmentRatings = departments.map(dept => {
-    const relevantReviews = reviews.filter(review => {
-      const complaint = complaints.find(c => c.id === review.complaintId);
-      return complaint && complaint.department === dept;
+      const relevantReviews = reviews.filter(review => {
+        const complaint = complaints.find(c => c.id === review.complaintId);
+        return complaint && complaint.department === dept;
+      });
+      const totalRating = relevantReviews.reduce((sum, review) => sum + review.rating, 0);
+      const averageRating = relevantReviews.length > 0 ? totalRating / relevantReviews.length : 0;
+      return { name: dept, "avgRating": averageRating };
     });
-    const totalRating = relevantReviews.reduce((sum, review) => sum + review.rating, 0);
-    const averageRating = relevantReviews.length > 0 ? totalRating / relevantReviews.length : 0;
-    return { name: dept, "avgRating": averageRating };
-  });
 
-  const totalComplaints = complaints.length;
-  const resolvedComplaints = complaints.filter(c => c.status === 'Resolved').length;
-  const pendingComplaints = complaints.filter(c => c.status === 'Pending').length;
+    return {
+      chartData: Object.values(departmentData),
+      departmentRatings,
+      totalComplaints: complaints.length,
+      resolvedComplaints: complaints.filter(c => c.status === 'Resolved').length,
+      pendingComplaints: complaints.filter(c => c.status === 'Pending').length,
+    };
+  }, []);
 
   return (
     <main className="flex-1 p-4 sm:p-6 md:p-8">

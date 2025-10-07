@@ -38,6 +38,7 @@ const userNavItems: NavItem[] = [
     href: "/dashboard/track-complaint",
     icon: Search,
   },
+   { name: "Hotspot Map", href: "/admin/hotspot-map", icon: Map },
   { name: "Profile", href: "/dashboard/profile", icon: User },
 ];
 

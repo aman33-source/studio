@@ -44,7 +44,7 @@ export default function AdminLayout({
               </div>
             </div>
           </header>
-        <main className="flex-1 p-4 sm:p-6 md:p-8">{children}</main>
+        {children}
       </SidebarInset>
     </SidebarProvider>
   );

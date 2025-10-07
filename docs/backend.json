@@ -109,6 +109,40 @@
         "status",
         "submittedAt"
       ]
+    },
+    "Review": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Review",
+      "type": "object",
+      "description": "Represents a user's review for a resolved complaint.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the review."
+        },
+        "complaintId": {
+          "type": "string",
+          "description": "The ID of the complaint being reviewed."
+        },
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who submitted the review."
+        },
+        "rating": {
+          "type": "number",
+          "description": "A star rating from 1 to 5."
+        },
+        "comment": {
+          "type": "string",
+          "description": "A short comment or feedback from the user."
+        },
+        "submittedAt": {
+          "type": "string",
+          "description": "Timestamp of when the review was submitted.",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "complaintId", "userId", "rating", "submittedAt"]
     }
   },
   "auth": {
@@ -147,6 +181,22 @@
             {
               "name": "complaintId",
               "description": "The unique identifier of the complaint."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/reviews/{reviewId}",
+        "definition": {
+          "entityName": "Review",
+          "schema": {
+            "$ref": "#/backend/entities/Review"
+          },
+          "description": "Stores user reviews for resolved complaints.",
+          "params": [
+            {
+              "name": "reviewId",
+              "description": "The unique identifier of the review."
             }
           ]
         }

@@ -30,6 +30,15 @@ export type Complaint = {
   remarks?: string;
 };
 
+export type Review = {
+  id: string;
+  complaintId: string;
+  userId: string;
+  rating: number;
+  comment: string;
+  submittedAt: string;
+};
+
 export const complaints: Complaint[] = [
   {
     id: "CMP-001",
@@ -69,7 +78,7 @@ export const complaints: Complaint[] = [
     userName: "Mary Williams",
     department: "Electricity Board",
     complaintType: "Frequent power cuts",
-    status: "In Review",
+    status: "Resolved",
     submittedAt: "2023-10-06T11:00:00Z",
     description: "We are experiencing frequent power cuts without any prior notice.",
     place: "Hillside",
@@ -97,4 +106,23 @@ export const complaints: Complaint[] = [
     place: "Springfield",
     remarks: ""
   },
+];
+
+export const reviews: Review[] = [
+  {
+    id: "REV-001",
+    complaintId: "CMP-001",
+    userId: "user-john-doe",
+    rating: 4,
+    comment: "The pothole was fixed quickly, but the finishing could have been better.",
+    submittedAt: "2023-10-04T11:00:00Z"
+  },
+   {
+    id: "REV-002",
+    complaintId: "CMP-004",
+    userId: "user-mary-williams",
+    rating: 3,
+    comment: "The power is back, but the communication during the outage was poor.",
+    submittedAt: "2023-10-07T09:00:00Z"
+  }
 ];

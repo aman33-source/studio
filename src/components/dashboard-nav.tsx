@@ -61,13 +61,16 @@ export function MainNav({
     <SidebarMenu>
       {navItems.map((item) => (
         <SidebarMenuItem key={item.name}>
-          <Link href={item.href} legacyBehavior passHref>
+          <Link href={item.href} passHref>
             <SidebarMenuButton
+              asChild
               isActive={pathname === item.href}
               tooltip={item.name}
             >
-              <item.icon />
-              <span>{item.name}</span>
+              <div>
+                <item.icon />
+                <span>{item.name}</span>
+              </div>
             </SidebarMenuButton>
           </Link>
         </SidebarMenuItem>

@@ -1,3 +1,4 @@
+
 "use server";
 
 import {
@@ -5,7 +6,9 @@ import {
   PredictComplaintResolutionTimeInput,
   PredictComplaintResolutionTimeOutput,
 } from "@/ai/flows/predict-complaint-resolution-time";
+import { getSdks } from "@/firebase";
 import { complaintSchema } from "@/lib/schemas";
+import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { z } from "zod";
 
 export async function predictResolutionAction(
@@ -22,9 +25,9 @@ export async function predictResolutionAction(
 }
 
 export async function submitComplaintAction(
-  data: z.infer<typeof complaintSchema>
+  data: z.infer<typeof complaintSchema>,
+  userId: string
 ) {
-  // Zod validation
   const parsedData = complaintSchema.safeParse(data);
   if (!parsedData.success) {
     return {
@@ -33,18 +36,30 @@ export async function submitComplaintAction(
     };
   }
 
-  // In a real application, you would save this data to Firebase Firestore
-  console.log("Submitting complaint to Firestore:", parsedData.data);
+  try {
+    const { firestore } = getSdks();
+    const complaintsCollection = collection(firestore, "complaints");
 
-  // Simulate a delay for network request
-  await new Promise((resolve) => setTimeout(resolve, 1000));
+    const complaintData = {
+      ...parsedData.data,
+      userId: userId,
+      status: "Pending",
+      submittedAt: serverTimestamp(),
+      remarks: "",
+    };
 
-  // Here you would also handle file uploads to Firebase Storage if a file is present.
+    const docRef = await addDoc(complaintsCollection, complaintData);
 
-  console.log("Complaint submitted successfully.");
-
-  return {
-    success: true,
-    message: "Complaint submitted successfully!",
-  };
+    return {
+      success: true,
+      complaintId: docRef.id,
+      message: "Complaint submitted successfully!",
+    };
+  } catch (error: any) {
+    console.error("Error submitting complaint to Firestore:", error);
+    return {
+      success: false,
+      error: error.message || "Failed to submit complaint.",
+    };
+  }
 }

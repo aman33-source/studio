@@ -41,7 +41,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "./ui/alert-dialog";
-import { Loader2, Sparkles, Upload } from "lucide-react";
+import { Loader2, Sparkles, Upload, Copy } from "lucide-react";
 import {
   PredictComplaintResolutionTimeInput,
   PredictComplaintResolutionTimeOutput,
@@ -56,6 +56,9 @@ export function ComplaintForm() {
   const [prediction, setPrediction] =
     useState<PredictComplaintResolutionTimeOutput | null>(null);
   const [showPredictionDialog, setShowPredictionDialog] = useState(false);
+  const [submittedComplaintId, setSubmittedComplaintId] = useState<
+    string | null
+  >(null);
 
   const form = useForm<z.infer<typeof complaintSchema>>({
     resolver: zodResolver(complaintSchema),
@@ -73,7 +76,6 @@ export function ComplaintForm() {
       form.setValue("name", user.displayName);
     }
   }, [user, form]);
-
 
   async function handlePredict() {
     const values = form.getValues();
@@ -110,25 +112,31 @@ export function ComplaintForm() {
   }
 
   async function onSubmit(data: z.infer<typeof complaintSchema>) {
+    if (!user) {
+      toast({
+        title: "Authentication Error",
+        description: "You must be logged in to submit a complaint.",
+        variant: "destructive",
+      });
+      return;
+    }
     setIsSubmitting(true);
     try {
-      const result = await submitComplaintAction(data);
-      if (result.success) {
-        toast({
-          title: "Success!",
-          description: "Your complaint has been submitted.",
-        });
+      const result = await submitComplaintAction(data, user.uid);
+      if (result.success && result.complaintId) {
+        setSubmittedComplaintId(result.complaintId);
         form.reset();
         if (user?.displayName) {
           form.setValue("name", user.displayName);
         }
       } else {
-        throw new Error(result.error);
+        throw new Error(result.error || "An unknown error occurred.");
       }
-    } catch (error) {
+    } catch (error: any) {
       toast({
         title: "Submission Failed",
         description:
+          error.message ||
           "There was a problem submitting your complaint. Please try again.",
         variant: "destructive",
       });
@@ -136,6 +144,16 @@ export function ComplaintForm() {
       setIsSubmitting(false);
     }
   }
+
+  const copyToClipboard = () => {
+    if (submittedComplaintId) {
+      navigator.clipboard.writeText(submittedComplaintId);
+      toast({
+        title: "Copied!",
+        description: "Complaint ID copied to clipboard.",
+      });
+    }
+  };
 
   return (
     <>
@@ -170,7 +188,7 @@ export function ComplaintForm() {
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-             <FormField
+            <FormField
               control={form.control}
               name="department"
               render={({ field }) => (
@@ -197,7 +215,7 @@ export function ComplaintForm() {
                 </FormItem>
               )}
             />
-             <FormField
+            <FormField
               control={form.control}
               name="complaintType"
               render={({ field }) => (
@@ -212,7 +230,7 @@ export function ComplaintForm() {
                         <SelectValue placeholder="Select a complaint type" />
                       </SelectTrigger>
                     </FormControl>
-                     <SelectContent>
+                    <SelectContent>
                       {complaintTypes.map((type) => (
                         <SelectItem key={type} value={type}>
                           {type}
@@ -225,7 +243,7 @@ export function ComplaintForm() {
               )}
             />
           </div>
-         
+
           <FormField
             control={form.control}
             name="description"
@@ -270,17 +288,17 @@ export function ComplaintForm() {
           />
 
           <div className="flex flex-col sm:flex-row gap-4 pt-4">
-             <Button
+            <Button
               type="submit"
               disabled={isSubmitting || isPredicting}
               className="w-full flex-1 group relative inline-flex items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br from-teal-500 to-sky-600 p-0.5 text-sm font-medium text-gray-900 hover:text-white focus:outline-none focus:ring-4 focus:ring-cyan-200 dark:text-white dark:focus:ring-cyan-800"
             >
-             <span className="relative w-full rounded-md bg-white px-5 py-2.5 transition-all duration-75 ease-in group-hover:bg-opacity-0 dark:bg-gray-900">
-               {isSubmitting && (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              )}
-              Submit Complaint
-             </span>
+              <span className="relative w-full rounded-md bg-white px-5 py-2.5 transition-all duration-75 ease-in group-hover:bg-opacity-0 dark:bg-gray-900">
+                {isSubmitting && (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                )}
+                Submit Complaint
+              </span>
             </Button>
             <Button
               type="button"
@@ -296,7 +314,6 @@ export function ComplaintForm() {
               )}
               Predict Resolution Time
             </Button>
-           
           </div>
         </form>
       </Form>
@@ -335,8 +352,32 @@ export function ComplaintForm() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <AlertDialog
+        open={!!submittedComplaintId}
+        onOpenChange={() => setSubmittedComplaintId(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Complaint Submitted Successfully!</AlertDialogTitle>
+            <AlertDialogDescription>
+              Please save your Complaint ID for future reference.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="my-4 p-4 bg-muted rounded-md flex items-center justify-between">
+            <code className="font-mono text-sm font-semibold text-primary">
+              {submittedComplaintId}
+            </code>
+            <Button variant="ghost" size="icon" onClick={copyToClipboard}>
+              <Copy className="h-4 w-4" />
+            </Button>
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogAction onClick={() => setSubmittedComplaintId(null)}>
+              Close
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
-
-    

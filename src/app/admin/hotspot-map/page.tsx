@@ -1,7 +1,7 @@
 
 "use client";
 
-import { HotspotMapPlaceholder } from "@/components/hotspot-map";
+import { HotspotMap } from "@/components/hotspot-map";
 import {
   Card,
   CardContent,
@@ -74,7 +74,7 @@ export default function HotspotMapPage() {
         </Card>
 
         <div className="w-full h-full min-h-[500px]">
-            <HotspotMapPlaceholder />
+            <HotspotMap />
         </div>
       </div>
     </main>

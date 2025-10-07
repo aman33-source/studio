@@ -4,6 +4,7 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/toaster";
 import { FirebaseClientProvider } from "@/firebase/client-provider";
+import 'mapbox-gl/dist/mapbox-gl.css';
 
 const ptSans = PT_Sans({
   subsets: ["latin"],

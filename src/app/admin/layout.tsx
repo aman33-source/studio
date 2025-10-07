@@ -29,7 +29,7 @@ export default function AdminLayout({
             </div>
         </SidebarHeader>
         <SidebarContent>
-          <MainNav isAdmin />
+          <MainNav isAdmin={true} />
         </SidebarContent>
         <SidebarFooter className="group-data-[collapsible=icon]:hidden">
           <UserNav />

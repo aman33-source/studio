@@ -16,12 +16,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { departments } from "@/lib/data";
+import { complaints, departments } from "@/lib/data";
 
 export default function HotspotMapPage() {
-  // In a real app, you'd fetch and process complaint data here
-  // to generate heatmap data or cluster points.
-
   return (
     <main className="flex-1 p-4 sm:p-6 md:p-8">
       <div className="grid gap-4 mb-8">
@@ -74,7 +71,7 @@ export default function HotspotMapPage() {
         </Card>
 
         <div className="w-full h-full min-h-[500px]">
-            <HotspotMap />
+            <HotspotMap complaints={complaints} />
         </div>
       </div>
     </main>

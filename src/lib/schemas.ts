@@ -9,7 +9,7 @@ export const complaintSchema = z.object({
   }),
   department: z.string({
     required_error: "Please select a department.",
-  }),
+  }).min(1, "Please select a department."),
   complaintType: z.string().min(5, {
     message: "Complaint type must be at least 5 characters.",
   }),

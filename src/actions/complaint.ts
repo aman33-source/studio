@@ -10,6 +10,23 @@ import { getSdks } from "@/firebase";
 import { complaintSchema } from "@/lib/schemas";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { z } from "zod";
+import {
+  suggestDepartment,
+  SuggestDepartmentInput,
+  SuggestDepartmentOutput,
+} from "@/ai/flows/suggest-department";
+
+export async function suggestDepartmentAction(
+  data: SuggestDepartmentInput
+): Promise<SuggestDepartmentOutput> {
+  try {
+    const suggestion = await suggestDepartment(data);
+    return suggestion;
+  } catch (error) {
+    console.error("Error suggesting department:", error);
+    throw new Error("Failed to suggest department.");
+  }
+}
 
 export async function predictResolutionAction(
   data: PredictComplaintResolutionTimeInput
@@ -40,12 +57,8 @@ export async function submitComplaintAction(
     const { firestore } = getSdks();
     const complaintsCollection = collection(firestore, "complaints");
 
-    // The name in the form is `name`, but the data for a complaint uses `userName`
-    const { name, ...restOfData } = parsedData.data;
-
     const finalComplaintData = {
-      ...restOfData,
-      userName: name, // Map form `name` to `userName`
+      ...parsedData.data,
       userId: userId,
       status: "Pending",
       submittedAt: serverTimestamp(),

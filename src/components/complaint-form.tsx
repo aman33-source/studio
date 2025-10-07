@@ -30,8 +30,9 @@ import { departments, complaintTypes } from "@/lib/data";
 import {
   predictResolutionAction,
   submitComplaintAction,
+  suggestDepartmentAction,
 } from "@/actions/complaint";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -41,12 +42,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "./ui/alert-dialog";
-import { Loader2, Sparkles, Upload, Copy } from "lucide-react";
+import { Loader2, Sparkles, Upload, Copy, Wand2 } from "lucide-react";
 import {
   PredictComplaintResolutionTimeInput,
   PredictComplaintResolutionTimeOutput,
 } from "@/ai/flows/predict-complaint-resolution-time";
 import { useUser } from "@/firebase";
+import { SuggestDepartmentInput } from "@/ai/flows/suggest-department";
 
 export function ComplaintForm() {
   const { toast } = useToast();
@@ -59,6 +61,7 @@ export function ComplaintForm() {
   const [submittedComplaintId, setSubmittedComplaintId] = useState<
     string | null
   >(null);
+  const [isSuggesting, startSuggestionTransition] = useTransition();
 
   const form = useForm<z.infer<typeof complaintSchema>>({
     resolver: zodResolver(complaintSchema),
@@ -76,6 +79,42 @@ export function ComplaintForm() {
       form.setValue("name", user.displayName);
     }
   }, [user, form]);
+
+  const handleSuggestDepartment = () => {
+    const description = form.getValues("description");
+    if (!description || description.trim().length < 10) {
+      toast({
+        variant: "destructive",
+        title: "Description too short",
+        description:
+          "Please enter a description of at least 10 characters to get an AI suggestion.",
+      });
+      return;
+    }
+
+    startSuggestionTransition(async () => {
+      try {
+        const result = await suggestDepartmentAction({
+          complaintDescription: description,
+        });
+        if (result.suggestedDepartment) {
+          form.setValue("department", result.suggestedDepartment, {
+            shouldValidate: true,
+          });
+          toast({
+            title: "AI Suggestion",
+            description: `We've suggested the '${result.suggestedDepartment}' department based on your description.`,
+          });
+        }
+      } catch (error) {
+        toast({
+          variant: "destructive",
+          title: "Suggestion Failed",
+          description: "Could not get an AI suggestion for the department.",
+        });
+      }
+    });
+  };
 
   async function handlePredict() {
     const values = form.getValues();
@@ -187,6 +226,30 @@ export function ComplaintForm() {
               )}
             />
           </div>
+          
+           <FormField
+            control={form.control}
+            name="description"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Description</FormLabel>
+                <FormControl>
+                  <Textarea
+                    placeholder="Describe your complaint in detail..."
+                    className="resize-y min-h-[120px]"
+                    {...field}
+                  />
+                </FormControl>
+                 <FormDescription>
+                  Not sure which department to choose? Describe the issue and
+                  click the magic wand for an AI suggestion.
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <FormField
               control={form.control}
@@ -194,9 +257,10 @@ export function ComplaintForm() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Department</FormLabel>
+                  <div className="flex items-center gap-2">
                   <Select
                     onValueChange={field.onChange}
-                    defaultValue={field.value}
+                    value={field.value}
                   >
                     <FormControl>
                       <SelectTrigger>
@@ -211,6 +275,21 @@ export function ComplaintForm() {
                       ))}
                     </SelectContent>
                   </Select>
+                  <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      onClick={handleSuggestDepartment}
+                      disabled={isSuggesting}
+                      title="Suggest Department (AI)"
+                    >
+                      {isSuggesting ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Wand2 className="h-4 w-4" />
+                      )}
+                    </Button>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
@@ -246,24 +325,6 @@ export function ComplaintForm() {
 
           <FormField
             control={form.control}
-            name="description"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Description</FormLabel>
-                <FormControl>
-                  <Textarea
-                    placeholder="Describe your complaint in detail"
-                    className="resize-y min-h-[120px]"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
             name="attachment"
             render={({ field }) => (
               <FormItem>
@@ -290,7 +351,7 @@ export function ComplaintForm() {
           <div className="flex flex-col sm:flex-row gap-4 pt-4">
             <Button
               type="submit"
-              disabled={isSubmitting || isPredicting}
+              disabled={isSubmitting || isPredicting || isSuggesting}
               className="w-full flex-1"
             >
               {isSubmitting && (
@@ -302,7 +363,7 @@ export function ComplaintForm() {
               type="button"
               variant="outline"
               onClick={handlePredict}
-              disabled={isPredicting || isSubmitting}
+              disabled={isPredicting || isSubmitting || isSuggesting}
               className="w-full sm:w-auto"
             >
               {isPredicting ? (

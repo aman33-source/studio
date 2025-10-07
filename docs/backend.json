@@ -1,0 +1,173 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the Complain Box application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user.",
+          "format": "uuid"
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the user."
+        },
+        "role": {
+          "type": "string",
+          "description": "Role of the user (User or Admin).",
+          "format": "enum",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "name",
+        "role"
+      ]
+    },
+    "Complaint": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Complaint",
+      "type": "object",
+      "description": "Represents a complaint lodged by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the complaint.",
+          "format": "uuid"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who lodged the complaint. (Relationship: User 1:N Complaint)"
+        },
+        "complaintType": {
+          "type": "string",
+          "description": "Type of the complaint."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the complaint."
+        },
+        "department": {
+          "type": "string",
+          "description": "Department to which the complaint is addressed."
+        },
+        "place": {
+          "type": "string",
+          "description": "Place where the incident occurred."
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status of the complaint (Pending, In Review, Resolved).",
+          "format": "enum",
+          "items": {
+            "type": "string"
+          }
+        },
+        "remarks": {
+          "type": "string",
+          "description": "Admin remarks or notes about the complaint."
+        },
+        "imageUrls": {
+          "type": "array",
+          "description": "URLs of uploaded images related to the complaint.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "videoUrls": {
+          "type": "array",
+          "description": "URLs of uploaded videos related to the complaint.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "submittedAt": {
+          "type": "string",
+          "description": "Timestamp of when the complaint was submitted.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "complaintType",
+        "description",
+        "department",
+        "place",
+        "status",
+        "submittedAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. Uses path-based ownership for private user data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user.  Corresponds to the Firebase Auth UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/complaints/{complaintId}",
+        "definition": {
+          "entityName": "Complaint",
+          "schema": {
+            "$ref": "#/backend/entities/Complaint"
+          },
+          "description": "Stores complaints lodged by users. Includes the 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "complaintId",
+              "description": "The unique identifier of the complaint."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "AdminRole",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "A document's existence in this collection indicates admin privileges.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who is an admin."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability for the Complain Box application. It leverages path-based ownership for user-generated content (complaints) and a dedicated collection for admin roles.  Authorization Independence is achieved by avoiding `get()` calls in security rules. This is primarily accomplished by storing the `userId` within the `/complaints/{complaintId}` document, avoiding the need to fetch the user document for authorization. All documents within a collection share the same security requirements (Structural Segregation). QAPs (Rules are not Filters) are supported through the use of path-based ownership for complaints, ensuring that users can only list complaints associated with their user ID, and admins can list all complaints while the rules still ensure all operations follow the security model."
+  }
+}

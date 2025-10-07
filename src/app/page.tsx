@@ -1,12 +1,35 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { placeholderImages } from "@/lib/placeholder-images.json";
 import { ArrowRight, MessageSquareQuote, ShieldCheck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useUser } from "@/firebase";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { UserNav } from "@/components/user-nav";
+import { Loader2 } from "lucide-react";
 
 export default function Home() {
   const heroImage = placeholderImages.find((img) => img.id === "hero-image");
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isUserLoading && user) {
+      router.push("/dashboard");
+    }
+  }, [user, isUserLoading, router]);
+
+  if (isUserLoading || user) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -18,14 +41,7 @@ export default function Home() {
           </Link>
           <div className="flex flex-1 items-center justify-end space-x-4">
             <nav className="flex items-center space-x-2">
-              <Button variant="ghost" asChild>
-                <Link href="/login">Log In</Link>
-              </Button>
-              <Button asChild>
-                <Link href="/signup">
-                  Sign Up <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
+              <UserNav />
             </nav>
           </div>
         </div>

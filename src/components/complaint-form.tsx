@@ -1,0 +1,304 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+
+import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { complaintSchema } from "@/lib/schemas";
+import { departments } from "@/lib/data";
+import {
+  predictResolutionAction,
+  submitComplaintAction,
+} from "@/actions/complaint";
+import { useState } from "react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "./ui/alert-dialog";
+import { Loader2, Sparkles, Upload } from "lucide-react";
+import {
+  PredictComplaintResolutionTimeInput,
+  PredictComplaintResolutionTimeOutput,
+} from "@/ai/flows/predict-complaint-resolution-time";
+
+export function ComplaintForm() {
+  const { toast } = useToast();
+  const [isPredicting, setIsPredicting] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [prediction, setPrediction] =
+    useState<PredictComplaintResolutionTimeOutput | null>(null);
+  const [showPredictionDialog, setShowPredictionDialog] = useState(false);
+
+  const form = useForm<z.infer<typeof complaintSchema>>({
+    resolver: zodResolver(complaintSchema),
+    defaultValues: {
+      name: "",
+      place: "",
+      department: "",
+      complaintType: "",
+      description: "",
+    },
+  });
+
+  async function handlePredict() {
+    const values = form.getValues();
+    const data: PredictComplaintResolutionTimeInput = {
+      complaintType: values.complaintType,
+      department: values.department,
+      description: values.description,
+    };
+
+    if (!data.complaintType || !data.department || !data.description) {
+      toast({
+        title: "Missing Information",
+        description:
+          "Please fill in Department, Complaint Type, and Description to get a prediction.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsPredicting(true);
+    try {
+      const result = await predictResolutionAction(data);
+      setPrediction(result);
+      setShowPredictionDialog(true);
+    } catch (error) {
+      toast({
+        title: "Prediction Failed",
+        description: "Could not get an estimated resolution time.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsPredicting(false);
+    }
+  }
+
+  async function onSubmit(data: z.infer<typeof complaintSchema>) {
+    setIsSubmitting(true);
+    try {
+      const result = await submitComplaintAction(data);
+      if (result.success) {
+        toast({
+          title: "Success!",
+          description: "Your complaint has been submitted.",
+        });
+        form.reset();
+      } else {
+        throw new Error(result.error);
+      }
+    } catch (error) {
+      toast({
+        title: "Submission Failed",
+        description:
+          "There was a problem submitting your complaint. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  return (
+    <>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+          <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Full Name</FormLabel>
+                <FormControl>
+                  <Input placeholder="John Doe" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="place"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Place</FormLabel>
+                <FormControl>
+                  <Input placeholder="City or District" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="department"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Department</FormLabel>
+                <Select
+                  onValueChange={field.onChange}
+                  defaultValue={field.value}
+                >
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a department" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {departments.map((dept) => (
+                      <SelectItem key={dept} value={dept}>
+                        {dept}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="complaintType"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Complaint Type</FormLabel>
+                <FormControl>
+                  <Input placeholder="e.g., Pothole Repair" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="description"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Description</FormLabel>
+                <FormControl>
+                  <Textarea
+                    placeholder="Describe your complaint in detail"
+                    className="resize-y min-h-[100px]"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="attachment"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Attachment</FormLabel>
+                <FormControl>
+                  <div className="relative">
+                    <Upload className="absolute left-3 top-2.5 h-5 w-5 text-muted-foreground" />
+                    <Input
+                      type="file"
+                      className="pl-10"
+                      onChange={(e) => field.onChange(e.target.files?.[0])}
+                    />
+                  </div>
+                </FormControl>
+                <FormDescription>
+                  Upload an image or video (optional).
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <div className="flex flex-col sm:flex-row gap-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handlePredict}
+              disabled={isPredicting || isSubmitting}
+              className="w-full sm:w-auto"
+            >
+              {isPredicting ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Sparkles className="mr-2 h-4 w-4" />
+              )}
+              Predict Resolution Time
+            </Button>
+            <Button
+              type="submit"
+              disabled={isSubmitting || isPredicting}
+              className="w-full sm:w-auto"
+            >
+              {isSubmitting && (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              )}
+              Submit Complaint
+            </Button>
+          </div>
+        </form>
+      </Form>
+      <AlertDialog
+        open={showPredictionDialog}
+        onOpenChange={setShowPredictionDialog}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <Sparkles className="text-primary" /> AI-Powered Time Estimate
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              Based on historical data for similar complaints, here is our
+              prediction:
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="my-4">
+            <div className="text-center">
+              <p className="text-sm text-muted-foreground">
+                Estimated Resolution Time
+              </p>
+              <p className="text-3xl font-bold text-primary font-headline">
+                {prediction?.estimatedResolutionTime}
+              </p>
+            </div>
+            <div className="text-center mt-4">
+              <p className="text-sm text-muted-foreground">Confidence Level</p>
+              <p className="text-lg font-semibold text-primary">
+                {prediction?.confidenceLevel}
+              </p>
+            </div>
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogAction>Got it!</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}

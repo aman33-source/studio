@@ -1,0 +1,77 @@
+export const departments = [
+  "Public Works Department",
+  "Health Department",
+  "Education Department",
+  "Police Department",
+  "Revenue Department",
+  "Water Authority",
+  "Electricity Board",
+  "Transport Department",
+];
+
+export type Complaint = {
+  id: string;
+  userName: string;
+  department: string;
+  complaintType: string;
+  status: "Pending" | "In Review" | "Resolved";
+  submittedAt: string;
+  description: string;
+};
+
+export const complaints: Complaint[] = [
+  {
+    id: "CMP-001",
+    userName: "John Doe",
+    department: "Public Works Department",
+    complaintType: "Pothole on Main Street",
+    status: "Resolved",
+    submittedAt: "2023-10-01T10:00:00Z",
+    description: "There is a large pothole on Main Street causing traffic issues.",
+  },
+  {
+    id: "CMP-002",
+    userName: "Jane Smith",
+    department: "Water Authority",
+    complaintType: "No water supply",
+    status: "In Review",
+    submittedAt: "2023-10-05T14:30:00Z",
+    description: "There has been no water supply in our area for the past 2 days.",
+  },
+  {
+    id: "CMP-003",
+    userName: "Peter Jones",
+    department: "Health Department",
+    complaintType: "Improper waste disposal",
+    status: "Pending",
+    submittedAt: "2023-10-06T09:00:00Z",
+    description: "Waste is not being collected regularly in our locality.",
+  },
+  {
+    id: "CMP-004",
+    userName: "Mary Williams",
+    department: "Electricity Board",
+    complaintType: "Frequent power cuts",
+    status: "In Review",
+    submittedAt: "2023-10-06T11:00:00Z",
+    description: "We are experiencing frequent power cuts without any prior notice.",
+  },
+    {
+    id: "CMP-005",
+    userName: "David Brown",
+    department: "Police Department",
+    complaintType: "Noise pollution",
+    status: "Pending",
+    submittedAt: "2023-10-07T18:00:00Z",
+    description: "Loud music being played late at night in the neighborhood.",
+  },
+   {
+    id: "CMP-006",
+    userName: "John Doe",
+    department: "Education Department",
+    complaintType: "Teacher absenteeism",
+    status: "Pending",
+    submittedAt: "2023-10-08T12:00:00Z",
+    description: "A teacher at the local government school is consistently absent.",
+  },
+];

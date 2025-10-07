@@ -11,10 +11,10 @@ import {
 } from "@/components/ui/card";
 import { complaints, reviews } from "@/lib/data";
 import { useMemo } from "react";
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend } from "recharts";
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, PieChart, Pie, Cell } from "recharts";
 
 export default function AdminDashboardPage() {
-  const { chartData, departmentRatings, totalComplaints, resolvedComplaints, pendingComplaints } = useMemo(() => {
+  const { chartData, departmentRatings, statusData, totalComplaints, resolvedComplaints, pendingComplaints } = useMemo(() => {
     const departmentData = complaints.reduce((acc, complaint) => {
       const dept = complaint.department;
       if (!acc[dept]) {
@@ -23,6 +23,16 @@ export default function AdminDashboardPage() {
       acc[dept].total++;
       return acc;
     }, {} as Record<string, { name: string; total: number }>);
+
+     const statusCounts = complaints.reduce((acc, complaint) => {
+      const status = complaint.status;
+      if (!acc[status]) {
+        acc[status] = { name: status, value: 0 };
+      }
+      acc[status].value++;
+      return acc;
+    }, {} as Record<string, { name: string; value: number }>);
+
 
     const departments = Object.keys(departmentData);
 
@@ -39,11 +49,18 @@ export default function AdminDashboardPage() {
     return {
       chartData: Object.values(departmentData),
       departmentRatings,
+      statusData: Object.values(statusCounts),
       totalComplaints: complaints.length,
       resolvedComplaints: complaints.filter(c => c.status === 'Resolved').length,
       pendingComplaints: complaints.filter(c => c.status === 'Pending').length,
     };
   }, []);
+
+  const STATUS_COLORS = {
+    Pending: "hsl(var(--muted-foreground) / 0.7)",
+    "In Review": "hsl(var(--secondary))",
+    Resolved: "hsl(var(--primary))",
+  };
 
   return (
     <main className="flex-1 p-4 sm:p-6 md:p-8">
@@ -83,8 +100,8 @@ export default function AdminDashboardPage() {
         </Card>
       </div>
 
-      <div className="grid gap-8 md:grid-cols-2 mb-8">
-        <Card className="shadow-lg">
+      <div className="grid gap-8 md:grid-cols-3 mb-8">
+        <Card className="shadow-lg md:col-span-2">
           <CardHeader>
             <CardTitle>Complaints by Department</CardTitle>
             <CardDescription>
@@ -112,6 +129,7 @@ export default function AdminDashboardPage() {
                   tickFormatter={(value) => `${value}`}
                 />
                 <Tooltip
+                  cursor={{fill: 'hsl(var(--muted))'}}
                   contentStyle={{
                     background: "hsl(var(--background))",
                     border: "1px solid hsl(var(--border))",
@@ -119,54 +137,99 @@ export default function AdminDashboardPage() {
                   }}
                 />
                 <Legend />
-                <Bar dataKey="total" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="total" name="Complaints" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
-        <Card className="shadow-lg">
+         <Card className="shadow-lg">
           <CardHeader>
-            <CardTitle>Average Department Ratings</CardTitle>
+            <CardTitle>Complaints by Status</CardTitle>
              <CardDescription>
-              User satisfaction ratings for resolved complaints by department.
+              Current distribution of complaint statuses.
             </CardDescription>
           </CardHeader>
           <CardContent>
              <ResponsiveContainer width="100%" height={350}>
-              <BarChart data={departmentRatings}>
-                <XAxis
-                  dataKey="name"
-                  stroke="hsl(var(--foreground))"
-                  fontSize={12}
-                  tickLine={false}
-                  axisLine={false}
-                  angle={-45}
-                  textAnchor="end"
-                  height={70}
-                />
-                <YAxis
-                  stroke="hsl(var(--foreground))"
-                  fontSize={12}
-                  tickLine={false}
-                  axisLine={false}
-                  domain={[0, 5]}
-                  tickFormatter={(value) => `${value} ★`}
-                />
-                <Tooltip
-                  contentStyle={{
-                    background: "hsl(var(--background))",
-                    border: "1px solid hsl(var(--border))",
-                    borderRadius: "var(--radius)",
-                  }}
-                   formatter={(value: number) => [`${value.toFixed(1)} ★`, "Avg. Rating"]}
-                />
-                <Legend />
-                <Bar dataKey="avgRating" fill="hsl(var(--secondary))" radius={[4, 4, 0, 0]} />
-              </BarChart>
+                <PieChart>
+                  <Pie
+                    data={statusData}
+                    cx="50%"
+                    cy="50%"
+                    labelLine={false}
+                    outerRadius={100}
+                    fill="#8884d8"
+                    dataKey="value"
+                    nameKey="name"
+                    label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                  >
+                    {statusData.map((entry, index) => (
+                      <Cell
+                        key={`cell-${index}`}
+                        fill={
+                          STATUS_COLORS[entry.name as keyof typeof STATUS_COLORS] || "#000000"
+                        }
+                      />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                     contentStyle={{
+                      background: "hsl(var(--background))",
+                      border: "1px solid hsl(var(--border))",
+                      borderRadius: "var(--radius)",
+                    }}
+                   />
+                  <Legend />
+                </PieChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
       </div>
+
+       <div className="mb-8">
+        <Card className="shadow-lg">
+            <CardHeader>
+              <CardTitle>Average Department Ratings</CardTitle>
+              <CardDescription>
+                User satisfaction ratings for resolved complaints by department.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={350}>
+                <BarChart data={departmentRatings}>
+                  <XAxis
+                    dataKey="name"
+                    stroke="hsl(var(--foreground))"
+                    fontSize={12}
+                    tickLine={false}
+                    axisLine={false}
+                    angle={-45}
+                    textAnchor="end"
+                    height={70}
+                  />
+                  <YAxis
+                    stroke="hsl(var(--foreground))"
+                    fontSize={12}
+                    tickLine={false}
+                    axisLine={false}
+                    domain={[0, 5]}
+                    tickFormatter={(value) => `${value} ★`}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      background: "hsl(var(--background))",
+                      border: "1px solid hsl(var(--border))",
+                      borderRadius: "var(--radius)",
+                    }}
+                    formatter={(value: number) => [`${value.toFixed(1)} ★`, "Avg. Rating"]}
+                  />
+                  <Legend />
+                  <Bar dataKey="avgRating" name="Average Rating" fill="hsl(var(--secondary))" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        </div>
 
 
       <ComplaintsDataTable data={complaints} />

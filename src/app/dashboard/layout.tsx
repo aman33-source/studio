@@ -8,6 +8,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const userNavItems = [
     { name: "Dashboard", href: "/dashboard" },
     { name: "Lodge Complaint", href: "/dashboard/lodge-complaint" },
+    { name: "Track Complaint", href: "/dashboard/track-complaint" },
     { name: "Profile", href: "/dashboard/profile" },
   ];
 

@@ -9,29 +9,51 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { complaints, Complaint } from "@/lib/data";
+import { complaints, Complaint, Review, reviews } from "@/lib/data";
 import { notFound } from "next/navigation";
 import { Separator } from "@/components/ui/separator";
-import { Bot, Calendar, MapPin, Tag, Building, User, Star } from "lucide-react";
+import { Bot, Calendar, MapPin, Building, User, Star } from "lucide-react";
 import Image from "next/image";
 import { placeholderImages } from "@/lib/placeholder-images.json";
 import { Progress } from "@/components/ui/progress";
 import { ReviewForm } from "@/components/review-form";
-import { reviews } from "@/lib/data";
-
+import { useEffect, useState } from "react";
+import { Loader2 } from "lucide-react";
 
 export default function ComplaintReviewPage({
   params,
 }: {
   params: { id: string };
 }) {
-  const complaint = complaints.find((c) => c.id === params.id);
+  const [complaint, setComplaint] = useState<Complaint | null | undefined>(undefined);
+  const [review, setReview] = useState<Review | null | undefined>(undefined);
+
+  useEffect(() => {
+    // In a real app, you'd fetch this from Firestore using the ID.
+    // For now, we simulate a fetch from our mock data.
+    const foundComplaint = complaints.find((c) => c.id === params.id);
+    setComplaint(foundComplaint);
+
+    if (foundComplaint) {
+      const foundReview = reviews.find(r => r.complaintId === foundComplaint.id);
+      setReview(foundReview);
+    }
+  }, [params.id]);
+
+
   const complaintImage =
     placeholderImages.find((img) => img.id === "complaint-image") ||
     placeholderImages[0];
-  const review = reviews.find(r => r.complaintId === complaint?.id);
 
-  if (!complaint) {
+  if (complaint === undefined) {
+    return (
+      <main className="flex flex-1 justify-center items-center">
+        <Loader2 className="h-12 w-12 animate-spin" />
+      </main>
+    );
+  }
+
+  if (complaint === null) {
     notFound();
   }
 
@@ -123,7 +145,8 @@ export default function ComplaintReviewPage({
 
             <div>
               <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">
-                <Tag className="h-5 w-5 text-primary" /> Complaint Description
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 text-primary"><path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l10-10A1 1 0 0 0 22 11l-10-9Z"/><path d="M7 7h.01"/></svg>
+                 Complaint Description
               </h3>
               <p className="text-muted-foreground bg-slate-50 dark:bg-slate-900 p-4 rounded-md border">
                 {complaint.description}

@@ -122,7 +122,7 @@ export function ComplaintForm() {
     }
     setIsSubmitting(true);
     try {
-      const result = await submitComplaintAction(data, user.uid);
+      const result = await submitComplaintAction(data, user.uid, data.name);
       if (result.success && result.complaintId) {
         setSubmittedComplaintId(result.complaintId);
         form.reset();

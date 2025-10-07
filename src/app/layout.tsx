@@ -34,7 +34,8 @@ export default function RootLayout({
           ptSans.variable
         )}
       >
-        <div className="absolute top-0 left-0 w-full h-full bg-background -z-10" />
+        <div className="absolute top-0 left-0 w-full h-full bg-cover bg-center bg-no-repeat bg-fixed -z-10" style={{backgroundImage: "url('/background.jpg')"}}/>
+        <div className="absolute top-0 left-0 w-full h-full bg-background/80 backdrop-blur-sm -z-10" />
         <FirebaseClientProvider>
           {children}
           <Toaster />

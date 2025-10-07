@@ -40,8 +40,12 @@ export async function submitComplaintAction(
     const { firestore } = getSdks();
     const complaintsCollection = collection(firestore, "complaints");
 
+    // The name in the form is `name`, but the data for a complaint uses `userName`
+    const { name, ...restOfData } = parsedData.data;
+
     const finalComplaintData = {
-      ...parsedData.data,
+      ...restOfData,
+      userName: name, // Map form `name` to `userName`
       userId: userId,
       status: "Pending",
       submittedAt: serverTimestamp(),

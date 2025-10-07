@@ -291,14 +291,12 @@ export function ComplaintForm() {
             <Button
               type="submit"
               disabled={isSubmitting || isPredicting}
-              className="w-full flex-1 group relative inline-flex items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br from-teal-500 to-sky-600 p-0.5 text-sm font-medium text-gray-900 hover:text-white focus:outline-none focus:ring-4 focus:ring-cyan-200 dark:text-white dark:focus:ring-cyan-800"
+              className="w-full flex-1"
             >
-              <span className="relative w-full rounded-md bg-white px-5 py-2.5 transition-all duration-75 ease-in group-hover:bg-opacity-0 dark:bg-gray-900">
-                {isSubmitting && (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                )}
-                Submit Complaint
-              </span>
+              {isSubmitting && (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              )}
+              Submit Complaint
             </Button>
             <Button
               type="button"

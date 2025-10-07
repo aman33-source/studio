@@ -52,18 +52,16 @@ export default function TrackComplaintPage() {
                     value={complaintId}
                     onChange={(e) => setComplaintId(e.target.value)}
                     required
-                    className="pl-10 h-12 text-lg rounded-full focus:ring-2 focus:ring-primary/50"
+                    className="pl-10 h-12 text-lg rounded-full focus:ring-2 focus:ring-primary/50 shadow-inner"
                   />
                 </div>
               </div>
               <Button
                 type="submit"
-                className="w-full h-12 text-lg rounded-full group relative inline-flex items-center justify-center overflow-hidden bg-gradient-to-br from-teal-500 to-sky-600 font-medium text-gray-900 hover:text-white focus:outline-none focus:ring-4 focus:ring-cyan-200 dark:text-white dark:focus:ring-cyan-800"
+                className="w-full h-12 text-lg rounded-full group relative inline-flex items-center justify-center overflow-hidden bg-gradient-to-br from-primary to-secondary font-medium text-primary-foreground hover:text-white focus:outline-none focus:ring-4 focus:ring-cyan-200 dark:focus:ring-cyan-800 shadow-lg hover:shadow-xl transition-shadow"
               >
-                <span className="relative w-full h-full flex items-center justify-center bg-white rounded-full px-5 py-2.5 transition-all duration-75 ease-in group-hover:bg-opacity-0 dark:bg-gray-900">
-                  <Search className="mr-2 h-5 w-5" />
-                  Track Status
-                </span>
+                 <Search className="mr-2 h-5 w-5" />
+                 Track Status
               </Button>
             </form>
           </CardContent>

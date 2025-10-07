@@ -17,6 +17,7 @@ import {
   ShieldCheck,
   Users,
   Settings,
+  Map,
 } from "lucide-react";
 
 type NavItem = {
@@ -42,6 +43,7 @@ const userNavItems: NavItem[] = [
 
 const adminNavItems: NavItem[] = [
   { name: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
+  { name: "Hotspot Map", href: "/admin/hotspot-map", icon: Map },
   { name: "User Mgt", href: "#", icon: Users },
   { name: "Settings", href: "#", icon: Settings },
 ];

@@ -67,6 +67,14 @@
           "type": "string",
           "description": "Place where the incident occurred."
         },
+        "latitude": {
+          "type": "number",
+          "description": "Latitude of the complaint location."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Longitude of the complaint location."
+        },
         "status": {
           "type": "string",
           "description": "Current status of the complaint (Pending, In Review, Resolved).",

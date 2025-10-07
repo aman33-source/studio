@@ -27,6 +27,8 @@ export type Complaint = {
   submittedAt: string;
   description: string;
   place?: string;
+  latitude?: number;
+  longitude?: number;
   remarks?: string;
 };
 
@@ -49,6 +51,8 @@ export const complaints: Complaint[] = [
     submittedAt: "2023-10-01T10:00:00Z",
     description: "There is a large pothole on Main Street causing traffic issues.",
     place: "Springfield",
+    latitude: 34.0522,
+    longitude: -118.2437,
     remarks: "The pothole has been repaired as of 2023-10-03. The issue is now marked as resolved."
   },
   {
@@ -60,6 +64,8 @@ export const complaints: Complaint[] = [
     submittedAt: "2023-10-05T14:30:00Z",
     description: "There has been no water supply in our area for the past 2 days.",
     place: "Rivertown",
+    latitude: 34.0522,
+    longitude: -118.2437,
     remarks: "We are investigating a potential pipeline leak. A water tanker has been dispatched to the area as a temporary measure."
   },
   {
@@ -71,6 +77,8 @@ export const complaints: Complaint[] = [
     submittedAt: "2023-10-06T09:00:00Z",
     description: "Waste is not being collected regularly in our locality.",
     place: "Green Valley",
+    latitude: 34.0522,
+    longitude: -118.2437,
     remarks: ""
   },
   {
@@ -82,6 +90,8 @@ export const complaints: Complaint[] = [
     submittedAt: "2023-10-06T11:00:00Z",
     description: "We are experiencing frequent power cuts without any prior notice.",
     place: "Hillside",
+    latitude: 34.1522,
+    longitude: -118.3437,
     remarks: "Scheduled maintenance is underway. Power should be stabilized by the end of the day."
   },
     {
@@ -93,6 +103,8 @@ export const complaints: Complaint[] = [
     submittedAt: "2023-10-07T18:00:00Z",
     description: "Loud music being played late at night in the neighborhood.",
     place: "Lakeside",
+    latitude: 34.1522,
+    longitude: -118.3437,
     remarks: ""
   },
    {
@@ -104,6 +116,8 @@ export const complaints: Complaint[] = [
     submittedAt: "2023-10-08T12:00:00Z",
     description: "A teacher at the local government school is consistently absent.",
     place: "Springfield",
+    latitude: 34.0522,
+    longitude: -118.2437,
     remarks: ""
   },
 ];

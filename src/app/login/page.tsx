@@ -46,49 +46,43 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (!isUserLoading && user) {
-      router.push("/dashboard");
+       // A mock role check. In a real app, use custom claims or Firestore.
+      const userRole = user.email === "admin@example.com" ? "admin" : "user";
+
+      if (userRole === "admin") {
+        router.push("/admin/dashboard");
+      } else {
+        router.push("/dashboard");
+      }
     }
   }, [user, isUserLoading, router]);
 
   const handleSignIn = async (data: z.infer<typeof loginSchema>) => {
     setIsLoading(true);
-    try {
-      initiateEmailSignIn(auth, data.email, data.password);
-      // The onAuthStateChanged listener in FirebaseProvider will handle the redirect
-      // so we don't need to await and redirect here.
-      // We can show a toast optimistically.
-      toast({
-        title: "Signing In...",
-        description: "You will be redirected shortly.",
-      });
-    } catch (error: any) {
-      console.error("Login Error:", error);
-      toast({
-        variant: "destructive",
-        title: "Login Failed",
-        description:
-          error.message || "An unexpected error occurred. Please try again.",
-      });
-    }
-    // No need to set isLoading to false here, as the page will redirect.
-    // If there's an error that doesn't cause a redirect, you might need to handle it.
+    initiateEmailSignIn(auth, data.email, data.password);
+    // Non-blocking, listener handles redirect
+    toast({
+      title: "Signing In...",
+      description: "You will be redirected shortly.",
+    });
+    // Don't setIsLoading(false) here, page will redirect
   };
 
   if (isUserLoading || user) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center bg-transparent">
         <Loader2 className="h-12 w-12 animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-background to-secondary p-4">
-      <Card className="w-full max-w-sm shadow-2xl">
+    <div className="flex min-h-screen items-center justify-center p-4">
+      <Card className="w-full max-w-sm shadow-2xl bg-white/60 dark:bg-black/60 backdrop-blur-lg">
         <form onSubmit={form.handleSubmit(handleSignIn)}>
           <CardHeader className="text-center">
             <div className="flex justify-center mb-4">
-              <ShieldCheck className="h-12 w-12 text-primary" />
+              <ShieldCheck className="h-12 w-12 text-secondary" />
             </div>
             <CardTitle className="text-2xl font-headline">
               Welcome Back
@@ -105,7 +99,7 @@ export default function LoginPage() {
                   type="email"
                   placeholder="m@example.com"
                   required
-                  className="pl-8"
+                  className="pl-8 rounded-full"
                   {...form.register("email")}
                 />
               </div>
@@ -123,7 +117,7 @@ export default function LoginPage() {
                   id="password"
                   type="password"
                   required
-                  className="pl-8"
+                  className="pl-8 rounded-full"
                   {...form.register("password")}
                 />
               </div>
@@ -135,7 +129,7 @@ export default function LoginPage() {
             </div>
           </CardContent>
           <CardFooter className="flex flex-col gap-4">
-            <Button type="submit" className="w-full" disabled={isLoading}>
+            <Button type="submit" className="w-full rounded-full" disabled={isLoading}>
               {isLoading && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}
@@ -143,7 +137,7 @@ export default function LoginPage() {
             </Button>
             <div className="text-center text-sm">
               Don&apos;t have an account?{" "}
-              <Link href="/signup" className="underline text-primary">
+              <Link href="/signup" className="underline text-secondary">
                 Sign up
               </Link>
             </div>

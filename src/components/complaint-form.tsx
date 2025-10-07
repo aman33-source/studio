@@ -25,12 +25,12 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { complaintSchema } from "@/lib/schemas";
-import { departments } from "@/lib/data";
+import { departments, complaintTypes } from "@/lib/data";
 import {
   predictResolutionAction,
   submitComplaintAction,
 } from "@/actions/complaint";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -45,9 +45,11 @@ import {
   PredictComplaintResolutionTimeInput,
   PredictComplaintResolutionTimeOutput,
 } from "@/ai/flows/predict-complaint-resolution-time";
+import { useUser } from "@/firebase";
 
 export function ComplaintForm() {
   const { toast } = useToast();
+  const { user } = useUser();
   const [isPredicting, setIsPredicting] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [prediction, setPrediction] =
@@ -64,6 +66,13 @@ export function ComplaintForm() {
       description: "",
     },
   });
+
+  useEffect(() => {
+    if (user?.displayName) {
+      form.setValue("name", user.displayName);
+    }
+  }, [user, form]);
+
 
   async function handlePredict() {
     const values = form.getValues();
@@ -109,6 +118,9 @@ export function ComplaintForm() {
           description: "Your complaint has been submitted.",
         });
         form.reset();
+        if (user?.displayName) {
+          form.setValue("name", user.displayName);
+        }
       } else {
         throw new Error(result.error);
       }
@@ -127,73 +139,92 @@ export function ComplaintForm() {
   return (
     <>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Full Name</FormLabel>
-                <FormControl>
-                  <Input placeholder="John Doe" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="place"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Place</FormLabel>
-                <FormControl>
-                  <Input placeholder="City or District" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="department"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Department</FormLabel>
-                <Select
-                  onValueChange={field.onChange}
-                  defaultValue={field.value}
-                >
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Full Name</FormLabel>
                   <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a department" />
-                    </SelectTrigger>
+                    <Input placeholder="John Doe" {...field} disabled />
                   </FormControl>
-                  <SelectContent>
-                    {departments.map((dept) => (
-                      <SelectItem key={dept} value={dept}>
-                        {dept}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="complaintType"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Complaint Type</FormLabel>
-                <FormControl>
-                  <Input placeholder="e.g., Pothole Repair" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="place"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Place / City</FormLabel>
+                  <FormControl>
+                    <Input placeholder="City or District" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+             <FormField
+              control={form.control}
+              name="department"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Department</FormLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a department" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {departments.map((dept) => (
+                        <SelectItem key={dept} value={dept}>
+                          {dept}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="complaintType"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Complaint Type</FormLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a complaint type" />
+                      </SelectTrigger>
+                    </FormControl>
+                     <SelectContent>
+                      {complaintTypes.map((type) => (
+                        <SelectItem key={type} value={type}>
+                          {type}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+         
           <FormField
             control={form.control}
             name="description"
@@ -203,7 +234,7 @@ export function ComplaintForm() {
                 <FormControl>
                   <Textarea
                     placeholder="Describe your complaint in detail"
-                    className="resize-y min-h-[100px]"
+                    className="resize-y min-h-[120px]"
                     {...field}
                   />
                 </FormControl>
@@ -217,26 +248,39 @@ export function ComplaintForm() {
             name="attachment"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Attachment</FormLabel>
+                <FormLabel>Media Upload</FormLabel>
                 <FormControl>
                   <div className="relative">
                     <Upload className="absolute left-3 top-2.5 h-5 w-5 text-muted-foreground" />
                     <Input
                       type="file"
-                      className="pl-10"
+                      className="pl-10 file:cursor-pointer"
                       onChange={(e) => field.onChange(e.target.files?.[0])}
+                      accept="image/*,video/*"
                     />
                   </div>
                 </FormControl>
                 <FormDescription>
-                  Upload an image or video (optional).
+                  Attach an image or video from your gallery.
                 </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
           />
 
-          <div className="flex flex-col sm:flex-row gap-4">
+          <div className="flex flex-col sm:flex-row gap-4 pt-4">
+             <Button
+              type="submit"
+              disabled={isSubmitting || isPredicting}
+              className="w-full flex-1 group relative inline-flex items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br from-teal-500 to-sky-600 p-0.5 text-sm font-medium text-gray-900 hover:text-white focus:outline-none focus:ring-4 focus:ring-cyan-200 dark:text-white dark:focus:ring-cyan-800"
+            >
+             <span className="relative w-full rounded-md bg-white px-5 py-2.5 transition-all duration-75 ease-in group-hover:bg-opacity-0 dark:bg-gray-900">
+               {isSubmitting && (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              )}
+              Submit Complaint
+             </span>
+            </Button>
             <Button
               type="button"
               variant="outline"
@@ -251,16 +295,7 @@ export function ComplaintForm() {
               )}
               Predict Resolution Time
             </Button>
-            <Button
-              type="submit"
-              disabled={isSubmitting || isPredicting}
-              className="w-full sm:w-auto"
-            >
-              {isSubmitting && (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              )}
-              Submit Complaint
-            </Button>
+           
           </div>
         </form>
       </Form>

@@ -34,6 +34,7 @@ export default function RootLayout({
           ptSans.variable
         )}
       >
+        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-teal-100 to-sky-200 dark:from-teal-900 dark:to-sky-900 -z-10" />
         <FirebaseClientProvider>
           {children}
           <Toaster />

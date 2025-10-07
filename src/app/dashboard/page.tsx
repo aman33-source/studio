@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { complaints } from "@/lib/data";
-import { ArrowRight, PlusCircle, PieChart, BarChart } from "lucide-react";
+import { ArrowRight, PlusCircle, PieChart, BarChart, FileEdit } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -23,6 +23,8 @@ import {
   BarChart as RechartsBarChart,
   XAxis,
   YAxis,
+  Tooltip,
+  Legend,
 } from "recharts";
 import { useUser } from "@/firebase";
 
@@ -45,7 +47,7 @@ export default function DashboardPage() {
   const pieData = Object.values(statusData);
   const COLORS = {
     Pending: "hsl(var(--muted-foreground))",
-    "In Review": "hsl(var(--secondary-foreground))",
+    "In Review": "hsl(var(--secondary))",
     Resolved: "hsl(var(--primary))",
   };
 
@@ -60,12 +62,66 @@ export default function DashboardPage() {
 
   const barData = Object.values(departmentData);
 
+  const totalComplaints = userComplaints.length;
+  const resolvedComplaints = userComplaints.filter(c => c.status === 'Resolved').length;
+  const pendingComplaints = userComplaints.filter(c => c.status === 'Pending').length;
+
+
   return (
-    <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8 bg-white/80 dark:bg-black/80 m-4 rounded-lg shadow-lg">
-      <div className="flex items-center">
-        <h1 className="font-semibold text-2xl md:text-3xl font-headline">
-          My Complaints
-        </h1>
+    <main className="flex-1 p-4 sm:p-6 md:p-8">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8">
+        <div>
+           <h1 className="text-2xl md:text-3xl font-bold text-gray-800 dark:text-white font-headline">
+            Welcome, {user?.displayName || "User"}
+          </h1>
+          <p className="text-muted-foreground">Here's a summary of your activities.</p>
+        </div>
+        <div className="flex gap-2 mt-4 sm:mt-0">
+           <Button asChild>
+              <Link href="/dashboard/lodge-complaint">
+                <FileEdit className="mr-2 h-4 w-4" /> Lodge Complaint
+              </Link>
+            </Button>
+            <Button variant="outline">
+              <Link href="/dashboard/profile">
+                Profile
+              </Link>
+            </Button>
+        </div>
+      </div>
+      
+       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-8">
+        <Card className="bg-white/60 dark:bg-black/60 backdrop-blur-sm">
+          <CardHeader>
+            <CardTitle>Total Complaints</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-3xl font-bold">{totalComplaints}</p>
+          </CardContent>
+        </Card>
+         <Card className="bg-white/60 dark:bg-black/60 backdrop-blur-sm">
+          <CardHeader>
+            <CardTitle>Resolved</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-3xl font-bold text-green-600">{resolvedComplaints}</p>
+          </CardContent>
+        </Card>
+        <Card className="bg-white/60 dark:bg-black/60 backdrop-blur-sm">
+          <CardHeader>
+            <CardTitle>Pending</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-3xl font-bold text-orange-500">{pendingComplaints}</p>
+          </CardContent>
+        </Card>
+      </div>
+
+
+      <div className="flex items-center mb-4">
+        <h2 className="font-semibold text-xl md:text-2xl font-headline">
+          Your Complaints
+        </h2>
         <div className="ml-auto flex items-center gap-2">
           <Button
             variant={view === "cards" ? "secondary" : "ghost"}
@@ -80,15 +136,9 @@ export default function DashboardPage() {
             onClick={() => setView("chart")}
           >
             <PieChart className="h-4 w-4 mr-2" />
-            Chart
+            Charts
           </Button>
 
-          <Button asChild size="sm" className="gap-1">
-            <Link href="/dashboard/lodge-complaint">
-              New Complaint
-              <PlusCircle className="h-4 w-4" />
-            </Link>
-          </Button>
         </div>
       </div>
       {view === "cards" ? (
@@ -96,7 +146,7 @@ export default function DashboardPage() {
           {userComplaints.map((complaint) => (
             <Card
               key={complaint.id}
-              className="shadow-md hover:shadow-lg transition-shadow"
+              className="shadow-md hover:shadow-lg transition-shadow bg-white/60 dark:bg-black/60 backdrop-blur-sm"
             >
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">
@@ -152,7 +202,7 @@ export default function DashboardPage() {
         </div>
       ) : (
         <div className="grid gap-8 md:grid-cols-2">
-          <Card>
+          <Card className="bg-white/60 dark:bg-black/60 backdrop-blur-sm">
             <CardHeader>
               <CardTitle>Complaints by Status</CardTitle>
             </CardHeader>
@@ -163,7 +213,7 @@ export default function DashboardPage() {
                   cx="50%"
                   cy="50%"
                   labelLine={false}
-                  outerRadius={80}
+                  outerRadius={100}
                   fill="#8884d8"
                   dataKey="value"
                   nameKey="name"
@@ -183,7 +233,7 @@ export default function DashboardPage() {
               </ResponsiveContainer>
             </CardContent>
           </Card>
-          <Card>
+          <Card className="bg-white/60 dark:bg-black/60 backdrop-blur-sm">
             <CardHeader>
               <CardTitle>Complaints by Department</CardTitle>
             </CardHeader>
@@ -196,6 +246,9 @@ export default function DashboardPage() {
                     fontSize={12}
                     tickLine={false}
                     axisLine={false}
+                    angle={-45}
+                    textAnchor="end"
+                    height={60}
                   />
                   <YAxis
                     stroke="#888888"
@@ -204,6 +257,14 @@ export default function DashboardPage() {
                     axisLine={false}
                     tickFormatter={(value) => `${value}`}
                   />
+                   <Tooltip
+                    contentStyle={{
+                      background: "hsl(var(--background))",
+                      border: "1px solid hsl(var(--border))",
+                      borderRadius: "var(--radius)",
+                    }}
+                  />
+                   <Legend />
                   <RechartsBar dataKey="total" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
                 </RechartsBarChart>
               </ResponsiveContainer>

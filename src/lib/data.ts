@@ -7,7 +7,16 @@ export const departments = [
   "Water Authority",
   "Electricity Board",
   "Transport Department",
+  "Sanitation",
 ];
+
+export const complaintTypes = [
+    "Service Issue",
+    "Corruption",
+    "Request",
+    "Infrastructure",
+    "Other"
+]
 
 export type Complaint = {
   id: string;
